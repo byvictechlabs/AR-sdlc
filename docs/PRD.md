@@ -298,15 +298,16 @@ Saat pengguna mengklik salah satu tahapan (mesh) pada model AR, **model 3D khusu
 
 1. Klik mesh tahap → model utama digantikan model 3D tahap + tombol aksi muncul.
 2. Klik **"📋 Lihat Penjelasan"** → barulah popup detail terbuka (teks materi + kontrol TTS).
-3. Tutup popup (✕ popup / backdrop) → popup hilang, **model tahap tetap tampil**, tombol aksi muncul lagi.
-4. Klik tombol **"✕"** aksi → keluar dari mode tahap → model utama tampil kembali.
+3. Tutup popup (tombol **"⬅ Kembali"** / backdrop) → popup hilang, mode tahap ditutup, dan **kembali ke model utama** (semua tahapan tampil lagi).
+4. Klik tombol **"✕"** aksi → keluar dari mode tahap → model utama tampil kembali (sama seperti tombol "⬅ Kembali").
 5. Mesh tanpa model tahap → popup terbuka langsung tanpa tombol (perilaku lama).
-6. Selama mode tahap aktif, ketukan bebas di scene diabaikan (pakai tombol); marker hilang → model tahap dan tombol aksi dibersihkan sekaligus.
+6. Selama mode tahap aktif, ketukan bebas di scene diabaikan (pakai tombol); marker hilang → model tetap tampil di posisi terakhir (`patchTargetFreeze()`), tidak dibersihkan.
+7. **Petunjuk klik wajib ada:** saat model utama siap, tampilkan tulisan **"👆 Klik bagian tahapan di model ini untuk lihat penjelasan"**; petunjuk hilang setelah tahap dipilih dan muncul lagi setelah kembali ke model utama.
 
 Model tahap mempunyai **dua sumber**, dengan urutan prioritas sebagai berikut:
 
 1. **GLB dari database** — kolom opsional `stageModelUrl` pada form admin `/admin/steps` (label field: *"Stage Model URL (opsional — GLB 3D tahap di R2)"*). File GLB disimpan di Cloudflare R2 (`https://models.byvictech.site/models/stages/...`); yang tersimpan di database hanyalah URL-nya, sesuai aturan bahwa file aset tidak pernah masuk database. Bila GLB gagal dimuat, sistem turun ke prioritas 2.
-2. **Model hardcode** — model 3D bawaan yang dibangun langsung dari kode (A-Frame primitives), tanpa file: 7 jenis tahap (requirements, design, coding, testing, deployment, maintenance, review) yang dipilih berdasarkan nama mesh.
+2. **Model hardcode** — model 3D bawaan yang dibangun langsung dari kode (A-Frame primitives): 16 jenis tahap sesuai rancangan client (Waterfall 5, Agile 7, RAD 4) yang dipilih berdasarkan nama mesh dan metodenya.
 3. Bila keduanya tidak ada → **perilaku lama persis**: model utama tetap terlihat dan popup terbuka langsung tanpa tombol aksi.
 
 Model tahap mengikuti gesture pengguna (putar/zoom/geser) dan ukurannya otomatis disesuaikan (auto-fit) ke ukuran standar.

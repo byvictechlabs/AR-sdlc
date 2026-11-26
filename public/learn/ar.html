@@ -126,10 +126,12 @@
         .popup-header h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
         .popup-header p { font-size: 13px; color: #64748b; line-height: 1.5; }
         .btn-close {
-            flex-shrink: 0; width: 34px; height: 34px;
-            border: none; border-radius: 50%;
-            background: #f1f5f9; color: #475569; font-size: 15px; cursor: pointer;
+            flex-shrink: 0;
+            background: #f1f5f9; color: #475569; border: none;
+            padding: 8px 14px; border-radius: 20px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
         }
+        .btn-close:active { transform: scale(.96); }
         .popup-body { padding: 16px 20px; overflow-y: auto; }
         .popup-body p { font-size: 14px; line-height: 1.7; color: #334155; }
         .popup-footer {
@@ -245,6 +247,23 @@
             font-size: 16px; cursor: pointer; backdrop-filter: blur(4px);
         }
         .stage-cta-close:active { transform: scale(.95); }
+
+        /* ===== PETUNJUK: MODEL UTAMA BISA DIKETUK ===== */
+        #click-hint {
+            position: absolute; top: 72px; left: 50%;
+            transform: translateX(-50%); z-index: 55;
+            background: rgba(37, 99, 235, .94); color: #fff;
+            padding: 10px 16px; border-radius: 14px;
+            font-size: 13px; font-weight: 700; text-align: center;
+            box-shadow: 0 6px 18px rgba(0,0,0,.25);
+            pointer-events: none; max-width: 88%;
+            animation: hintPulse 1.8s ease-in-out infinite;
+        }
+        #click-hint.hidden { display: none; }
+        @keyframes hintPulse {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50%      { transform: translateX(-50%) translateY(-4px); }
+        }
     </style>
 </head>
 <body>
@@ -303,6 +322,9 @@
     </div>
     <div id="status-pill">Memuat AR...</div>
 
+    <!-- PETUNJUK: tampil hanya saat model utama (semua tahapan) siap diketuk -->
+    <div id="click-hint" class="hidden">👆 Klik bagian tahapan di model ini untuk lihat penjelasan</div>
+
     <!-- MESH CLICK FEEDBACK -->
     <div id="mesh-feedback"></div>
 
@@ -323,7 +345,7 @@
     <!-- TOMBOL AKSI SAAT MODEL TAHAP TAMPIL (popup menyusul saat diklik) -->
     <div id="stage-cta" class="hidden">
         <button class="stage-cta-detail" onclick="openDetailFromStage()">📋 Lihat Penjelasan</button>
-        <button class="stage-cta-close" onclick="hideStageModel()" aria-label="Kembali ke model utama">✕</button>
+        <button class="stage-cta-close" onclick="backToMainModel()" aria-label="Kembali ke model utama">✕</button>
     </div>
 
     <!-- POPUP DETAIL -->
@@ -335,7 +357,7 @@
                     <h3 id="popup-title"></h3>
                     <p id="popup-desc"></p>
                 </div>
-                <button class="btn-close" onclick="closePopup()">✕</button>
+                <button class="btn-close" onclick="closePopup()" aria-label="Kembali ke model utama">⬅ Kembali</button>
             </div>
             <div class="popup-body"><p id="popup-content"></p></div>
             <div class="popup-footer">
@@ -882,6 +904,7 @@
                     } else {
                         openPopup(stepsData[name]); // tanpa model tahap → perilaku lama
                     }
+                    updateClickHint(); // petunjuk klik hilang karena sudah masuk mode tahap
                     return;
                 }
                 // Mesh ketemu tapi ga ada di data admin → tampilin nama mesh-nya
@@ -1168,10 +1191,28 @@
         // handleClick(), openPopup(), closePopup() dan targetLost().
 
         // ================= POPUP =================
+        // Petunjuk klik hanya tampil saat model utama (semua tahapan) terlihat.
+        function updateClickHint() {
+            const hint = document.getElementById("click-hint");
+            if (!hint) return;
+            const show = !!(isTracking && modelLoaded && !stageStep && !currentStep);
+            hint.classList.toggle("hidden", !show);
+        }
+
+        // Kembali ke visual utama: keluar dari mode model tahap → semua tahapan tampil lagi.
+        // Dipakai tombol ✕ di stage CTA dan penutup popup penjelasan.
+        function backToMainModel() {
+            stopAudio();
+            currentStep = null;
+            hideStageModel();
+            updateClickHint();
+        }
+
         function openPopup(step) {
             currentStep = step;
             stopAudio();
             hideStageCTA(); // tombol aksi disembunyikan selama popup terbuka
+            updateClickHint();
             document.getElementById("popup-title").textContent = step.title;
             document.getElementById("popup-desc").textContent = step.description || "";
             document.getElementById("popup-content").textContent =
@@ -1181,12 +1222,10 @@
         }
 
         function closePopup() {
-            stopAudio();
-            currentStep = null;
             document.getElementById("popup-backdrop").classList.add("hidden");
             document.getElementById("popup-wrap").classList.add("hidden");
-            // Masih dalam mode model tahap? → tampilkan lagi tombol aksinya
-            if (stageStep) showStageCTA();
+            // Tutup penjelasan → langsung kembali ke model utama (semua tahapan).
+            backToMainModel();
         }
 
         // ================= AUDIO / TTS =================
@@ -1364,6 +1403,7 @@
                 } else {
                     console.log("[AR] Model already loaded. Ready for interaction.");
                     setStatus("Ketuk bagian model untuk melihat penjelasan");
+                    updateClickHint();
                 }
             });
 
@@ -1387,6 +1427,7 @@
                 normalizeModel();
 
                 if (isTracking) setStatus("Ketuk bagian model untuk melihat penjelasan");
+                updateClickHint();
             });
 
             modelEl.addEventListener("model-error", () => {

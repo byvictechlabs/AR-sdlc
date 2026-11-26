@@ -476,8 +476,9 @@ Bagian ini menjelaskan gaya visual halaman yang dilihat pengguna belajar (bukan 
 - Latar gelap `#0B1220`
 - Layar awal: gradien `#2563EB → #4F46E5`, judul putih, tombol putih teks biru "Mulai Kamera"
 - Overlay status berupa pill gelap transparan di atas
-- Popup materi: lembar putih dari bawah, judul tebal gelap, teks abu sedang, tombol "Dengarkan" biru dan tombol tutup ✕
-- Tombol aksi model tahap (`#stage-cta`, fixed bottom 126px): tombol utama biru `#2563EB` "📋 Lihat Penjelasan" + tombol ✕ gelap transparan 44×44; muncul dengan animasi naik saat model 3D tahap tampil, hilang saat popup terbuka
+- Petunjuk klik (`#click-hint`, fixed top 72px): pill biru `#2563EB` berisi **"👆 Klik bagian tahapan di model ini untuk lihat penjelasan"**; muncul saat model utama siap, hilang saat tahap dipilih, muncul lagi setelah kembali
+- Popup materi: lembar putih dari bawah, judul tebal gelap, teks abu sedang, tombol "Dengarkan" biru dan tombol **"⬅ Kembali"** (pill abu); menutup popup langsung kembali ke model utama
+- Tombol aksi model tahap (`#stage-cta`, fixed bottom 126px): tombol utama biru `#2563EB` "📋 Lihat Penjelasan" + tombol ✕ gelap transparan 44×44 (keduanya kembali ke model utama saat selesai); muncul dengan animasi naik saat model 3D tahap tampil, hilang saat popup terbuka
 - Indikator: hijau = marker terdeteksi/sukses, oranye = peringatan, merah `#DC2626` = error
 
 Aturan yang berlaku tetap sama: flat modern, shadow kecil, tanpa dekorasi berlebihan.
