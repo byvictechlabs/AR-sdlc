@@ -243,7 +243,7 @@ File GLB (3D Model)              Database (method_steps)
 
 ### File: `public/learn/ar.html`
 
-File ini adalah **inti aplikasi AR** (1474 baris) yang berisi sebagian besar logic AR. Logika model 3D tahap (stage model) dipecah jadi dua pendukung: **`public/learn/stage-models.js`** (525 baris, hub + `stageKit()` + registry) dan **`public/learn/stages/<metode>/<tahap>.js`** (16 file sesuai rancangan client: `rad/` 4 tahap, `agile/` 7 tahap, `waterfall/` 5 tahap). Ke-17 file itu dimuat lewat `<script>` berurutan (baris 370–386) sebelum script inline ar.html (baris 387–1472).
+File ini adalah **inti aplikasi AR** (1567 baris) yang berisi sebagian besar logic AR. Logika model 3D tahap (stage model) dipecah jadi dua pendukung: **`public/learn/stage-models.js`** (525 baris, hub + `stageKit()` + registry) dan **`public/learn/stages/<metode>/<tahap>.js`** (16 file sesuai rancangan client: `rad/` 4 tahap, `agile/` 7 tahap, `waterfall/` 5 tahap). Ke-17 file itu dimuat lewat `<script>` berurutan (baris 385–401) sebelum script inline ar.html (baris 403–1565).
 
 #### Komponen Utama
 
@@ -257,7 +257,7 @@ File ini adalah **inti aplikasi AR** (1474 baris) yang berisi sebagian besar log
 | **Petunjuk Klik**        | `<div id="click-hint">` — tulisan **"👆 Klik bagian tahapan di model ini untuk lihat penjelasan"** (fixed, atas). Tampil hanya saat model utama siap, hilang setelah tahap dipilih |
 | **Loading Overlay**      | Progress bar saat download model                                                        |
 | **Start Screen**         | Layar "Mulai Kamera" sebelum AR aktif                                                   |
-| **Popup Detail**         | Modal penjelasan; tombol **"⬅ Kembali"** / backdrop → menutup popup **dan langsung kembali ke model utama** |
+| **Popup Detail**         | Modal penjelasan (*bottom sheet*, bisa digeser turun untuk menutup); tombol **"Tutup"** / backdrop / geser turun → menutup deskripsi saja, **diorama 3D tahap tetap terlihat** |
 | **Audio**                | File audio unggahan admin (Cloudinary) — kalau kosong, fallback ke Text-to-Speech browser |
 
 #### Flow Inisialisasi
@@ -375,8 +375,8 @@ public/learn/
 ```
 
 **Total: 1 hub + 16 builder = 17 file**, dimuat `ar.html` lewat `<script>` berurutan
-di baris **370–386** — semuanya **harus** dimuat sebelum script inline utama
-(baris **387–1472**). Urutannya penting: hub mendeklarasikan `STAGE_BUILDERS`,
+di baris **385–401** — semuanya **harus** dimuat sebelum script inline utama
+(baris **403–1565**). Urutannya penting: hub mendeklarasikan `STAGE_BUILDERS`,
 lalu 16 file mengisi registry itu.
 
 ### Daftar 16 file builder
@@ -494,25 +494,28 @@ Tombol aksi muncul:  [📋 Lihat Penjelasan]  [✕]
 Klik "📋 Lihat Penjelasan"              Klik "✕"
       ↓                                    ↓
 Popup materi + audio (file admin/TTS)   Kembali ke model utama
-      ↓ tombol "⬅ Kembali" / backdrop
-Tutup penjelasan → KEMBALI ke model utama (semua tahapan tampil lagi)
+      ↓ tombol "Tutup" / backdrop / geser turun
+Tutup deskripsi → popup hilang, DIORAMA TAHAP tetap tampil
+                  (tombol "📋 Lihat Penjelasan" muncul lagi)
 ```
 
 Kalau marker hilang dari kamera, model **tetap tampil** di posisi terakhir
 (`patchTargetFreeze()` di `ar.html`), sehingga pengguna bisa terus membaca/mendengar
 materi tanpa harus menahan kamera tepat di marker.
 
-Selama mode tahap aktif, ketukan pada mesh lain diabaikan — pengguna harus menekan
-**✕** pada tombol aksi (atau **⬅ Kembali** di penjelasan) untuk kembali ke model utama,
-baru bisa memilih tahap lain. Petunjuk **"👆 Klik bagian tahapan…"** muncul otomatis
-saat model utama siap dan hilang begitu tahap dipilih.
+Selama mode tahap aktif, ketukan pada mesh lain diabaikan. Untuk **kembali ke model
+utama**, tekan **✕** pada tombol aksi tahap. Menutup deskripsi (tombol **Tutup** /
+backdrop / geser panel ke bawah) hanya menyembunyikan panel — **model 3D tahap tetap
+terlihat** dan tombol **"📋 Lihat Penjelasan"** muncul lagi. Petunjuk
+**"👆 Klik bagian tahapan…"** muncul otomatis saat model utama siap dan hilang begitu
+tahap dipilih.
 
 ### Cara menambah / mengubah model tahap
 
 | Ingin… | Yang dilakukan |
 |---|---|
 | **Mengubah tampilan** satu tahap | Edit file di `stages/<metode>/<tahap>.js`, lalu refresh. Tidak perlu menyentuh `ar.html`. |
-| **Menambah tahap baru** | 1) Buat file baru di folder metode yang sesuai; 2) daftarkan `STAGE_BUILDERS["<metode>/<tahap>"]`; 3) tambahkan `<script src>` di `ar.html` (baris 370–386); 4) tambahkan data tahap di admin dengan `meshName` yang sama dengan mesh GLB. |
+| **Menambah tahap baru** | 1) Buat file baru di folder metode yang sesuai; 2) daftarkan `STAGE_BUILDERS["<metode>/<tahap>"]`; 3) tambahkan `<script src>` di `ar.html` (baris 385–401); 4) tambahkan data tahap di admin dengan `meshName` yang sama dengan mesh GLB. |
 | **Memakai GLB khusus** | Isi kolom **Stage Model URL** pada tahap di `/admin/steps`. GLB otomatis di-fit. |
 | **Mengganti nama file/key** | Wajib sekaligus: ubah `STAGE_BUILDERS[...]`, `<script src>` di `ar.html`, dan `detectStageType()` bila nama tahap berubah. |
 
@@ -653,7 +656,7 @@ sdlc-ar/
 │
 ├── public/
 │   ├── learn/
-│   │   ├── ar.html               # ⭐ AR experience (static HTML, 1474 baris)
+│   │   ├── ar.html               # ⭐ AR experience (static HTML, 1567 baris)
 │   │   ├── stage-models.js       # hub model 3D tahap + tombol aksi (525 baris)
 │   │   └── stages/               # 16 model per tahap (rancangan client): waterfall/ (5) agile/ (7) rad/ (4)
 │   │       ├── waterfall/        # requirements-analysis, design, development, testing, maintenance
@@ -692,7 +695,7 @@ sdlc-ar/
 
 | File                                        | Penjelasan                                                                                     |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `public/learn/ar.html`                    | **File paling penting.** Inti logic AR (scene, gesture, popup, audio). 1474 baris. Edit dengan hati-hati. |
+| `public/learn/ar.html`                    | **File paling penting.** Inti logic AR (scene, gesture, popup, audio). 1567 baris. Edit dengan hati-hati. |
 | `public/learn/stage-models.js`            | **Hub** model 3D tahap + tombol aksi (525 baris); `stageKit()` (helper bersama) + registry `STAGE_BUILDERS` (key `<metode>/<tahap>`). Dimuat pertama dari 17 `<script>` berurutan di ar.html. |
 | `public/learn/stages/<metode>/<tahap>.js` (16 file) | Isi model tahap sesuai rancangan client — `rad/` (4), `agile/` (7), `waterfall/` (5), 89–341 baris; mendaftarkan diri ke `STAGE_BUILDERS["<metode>/<tahap>"]`. Wajib dimuat setelah hub, sebelum script inline. |
 | `app/sw.ts`                               | Service worker — caching model 3D.                                                            |
@@ -820,8 +823,8 @@ Semua fungsi di bawah berada di **`public/learn/ar.html`** kecuali ditandai lain
 |--------|-------------|
 | Gesture putar / zoom / geser | `setupGestures()` — **kode milik user, jangan diubah tanpa izin** |
 | Tombol "⟲ Reset" tampilan | `resetView()` |
-| Popup materi (buka / tutup) | `openPopup()` / `closePopup()` — tutup popup sekarang ikut menutup mode tahap |
-| **Kembali ke model utama** (dari penjelasan / tombol ✕) | `backToMainModel()` → `hideStageModel()` di `public/learn/stage-models.js` |
+| Popup materi (buka / tutup / geser) | `openPopup()` / `closePopup()` — tutup = sembunyikan deskripsi saja (tahap tetap); drag turun via `setupPopupSheetDrag()` |
+| **Kembali ke model utama** (tombol ✕ tahap) | `backToMainModel()` → `hideStageModel()` di `public/learn/stage-models.js` |
 | Petunjuk "klik tahapan" | `updateClickHint()` — `#click-hint` tampil saat model utama siap |
 | Audio materi (file admin / TTS cadangan) | `toggleAudio()` / `stopAudio()` / `playAudioFile()` / `playTTS()` — file dari `audioUrl`, fallback `window.speechSynthesis` |
 | Tombol aksi model tahap ("📋 Lihat Penjelasan" / "✕") | `showStageCTA()` / `hideStageCTA()` / `openDetailFromStage()` di `public/learn/stage-models.js` |

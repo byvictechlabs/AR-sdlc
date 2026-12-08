@@ -113,16 +113,31 @@
             display: flex; flex-direction: column;
             animation: slideUp .3s ease;
             overflow: hidden;
+            transition: transform .22s ease;
+            will-change: transform;
+            touch-action: pan-y;
         }
+        #popup.dragging { transition: none; }
         @keyframes slideUp {
             from { transform: translateY(100%); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
+        .sheet-handle {
+            display: flex; justify-content: center; padding: 10px 0 2px;
+            cursor: grab; touch-action: none; flex-shrink: 0;
+        }
+        .sheet-handle::before {
+            content: ""; width: 44px; height: 5px; border-radius: 999px;
+            background: #cbd5e1;
+        }
+        .sheet-handle:active { cursor: grabbing; }
         .popup-header {
             display: flex; align-items: flex-start; justify-content: space-between;
-            gap: 12px; padding: 18px 20px;
+            gap: 12px; padding: 14px 20px 18px;
             border-bottom: 1px solid #e2e8f0;
+            touch-action: none; cursor: grab;
         }
+        .popup-header:active { cursor: grabbing; }
         .popup-header h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
         .popup-header p { font-size: 13px; color: #64748b; line-height: 1.5; }
         .btn-close {
@@ -352,12 +367,13 @@
     <div id="popup-backdrop" class="hidden" onclick="closePopup()"></div>
     <div id="popup-wrap" class="hidden">
         <div id="popup">
-            <div class="popup-header">
+            <div class="sheet-handle" id="sheet-handle" aria-label="Geser untuk menutup deskripsi"></div>
+            <div class="popup-header" id="popup-header">
                 <div>
                     <h3 id="popup-title"></h3>
                     <p id="popup-desc"></p>
                 </div>
-                <button class="btn-close" onclick="closePopup()" aria-label="Kembali ke model utama">⬅ Kembali</button>
+                <button class="btn-close" onclick="closePopup()" aria-label="Tutup deskripsi">Tutup</button>
             </div>
             <div class="popup-body"><p id="popup-content"></p></div>
             <div class="popup-footer">
@@ -1217,15 +1233,91 @@
             document.getElementById("popup-desc").textContent = step.description || "";
             document.getElementById("popup-content").textContent =
                 step.content || "Tidak ada konten detail untuk tahap ini.";
+            const popup = document.getElementById("popup");
+            if (popup) { popup.style.transform = ""; popup.classList.remove("dragging"); }
             document.getElementById("popup-backdrop").classList.remove("hidden");
             document.getElementById("popup-wrap").classList.remove("hidden");
         }
 
         function closePopup() {
+            const popup = document.getElementById("popup");
+            if (popup) { popup.style.transform = ""; popup.classList.remove("dragging"); }
             document.getElementById("popup-backdrop").classList.add("hidden");
             document.getElementById("popup-wrap").classList.add("hidden");
-            // Tutup penjelasan → langsung kembali ke model utama (semua tahapan).
-            backToMainModel();
+            stopAudio();
+            currentStep = null;
+            // Tutup penjelasan saja → tetap di mode tahap, 3D tahap masih terlihat.
+            if (stageStep) showStageCTA();
+            updateClickHint();
+        }
+
+        // Geser turun untuk menutup deskripsi (opsi 1: tetap di mode tahap, 3D terlihat).
+        function setupPopupSheetDrag() {
+            const popup = document.getElementById("popup");
+            const handle = document.getElementById("sheet-handle");
+            const header = document.getElementById("popup-header");
+            if (!popup || !handle) return;
+
+            let startY = 0;
+            let dy = 0;
+            let dragging = false;
+            let pointerId = null;
+            let lastY = 0;
+            let lastT = 0;
+            let velocity = 0; // px/ms, positif = ke bawah
+
+            const canStart = (target) =>
+                handle.contains(target) || (header && header.contains(target));
+
+            const onDown = (e) => {
+                if (!canStart(e.target)) return;
+                if (e.target.closest("button")) return;
+                dragging = true;
+                pointerId = e.pointerId;
+                startY = e.clientY;
+                lastY = e.clientY;
+                lastT = e.timeStamp || Date.now();
+                dy = 0;
+                velocity = 0;
+                popup.classList.add("dragging");
+                try { popup.setPointerCapture(e.pointerId); } catch (_) { /* pointer sintetis */ }
+            };
+
+            const onMove = (e) => {
+                if (!dragging || e.pointerId !== pointerId) return;
+                const raw = e.clientY - startY;
+                dy = Math.max(0, raw); // jarak geser ke bawah (untuk ambang tutup)
+                // Geser ke atas tidak menutup: diberi efek karet lalu balik lagi.
+                const offset = raw < 0 ? Math.max(raw * 0.3, -24) : dy;
+                const now = e.timeStamp || Date.now();
+                const dt = now - lastT;
+                if (dt > 0) velocity = (e.clientY - lastY) / dt;
+                lastY = e.clientY;
+                lastT = now;
+                popup.style.transform = `translateY(${offset}px)`;
+                e.preventDefault();
+            };
+
+            const finish = (e) => {
+                if (!dragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+                dragging = false;
+                popup.classList.remove("dragging");
+                // Tutup kalau digeser cukup jauh, atau dilempar cepat ke bawah.
+                const shouldClose = dy > 120 || (dy > 40 && velocity > 0.5);
+                if (shouldClose) {
+                    closePopup();
+                } else {
+                    popup.style.transform = "";
+                }
+                dy = 0;
+                velocity = 0;
+                pointerId = null;
+            };
+
+            popup.addEventListener("pointerdown", onDown);
+            popup.addEventListener("pointermove", onMove);
+            popup.addEventListener("pointerup", finish);
+            popup.addEventListener("pointercancel", finish);
         }
 
         // ================= AUDIO / TTS =================
@@ -1442,6 +1534,7 @@
                 setStatus("Arahkan kamera ke marker AR");
                 patchTargetFreeze(); // komponen mindar-image-target pasti sudah init
                 setupGestures();
+                setupPopupSheetDrag();
             });
 
             // Load data dari DB di belakang — TANPA nge-block event listeners

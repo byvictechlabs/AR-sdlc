@@ -240,7 +240,7 @@ Tasks
 - Raycaster
 - Mesh Interaction
 - Stage Model — model 3D detail per tahap yang menggantikan model utama (GLB dari admin `stageModelUrl` + model hardcode `STAGE_BUILDERS`), dengan tombol aksi **"📋 Lihat Penjelasan"** untuk membuka popup: implementasi awal selesai
-- Petunjuk klik **"👆 Klik bagian tahapan…"** di model utama + tombol **"⬅ Kembali"** di popup yang langsung kembali ke model utama: selesai
+- Petunjuk klik **"👆 Klik bagian tahapan…"** di model utama + popup deskripsi **bottom-sheet** (geser turun/naik, tombol "Tutup" — 3D tahap tetap terlihat; "✕" kembali ke model utama): selesai
 
 Implementasi
 

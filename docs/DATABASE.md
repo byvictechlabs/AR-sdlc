@@ -372,7 +372,7 @@ Disimpan di memori halaman AR (JavaScript)
 Saat pengguna mengklik bagian model:
 
 ```
-Nama mesh diklik  →  dicari di memori  →  model 3D tahap menggantikan model utama  →  tombol aksi tampil  →  popup detail tampil (saat tombol "📋 Lihat Penjelasan" diklik)  →  tombol "⬅ Kembali" → model utama tampil lagi
+Nama mesh diklik  →  dicari di memori  →  model 3D tahap menggantikan model utama  →  tombol aksi tampil  →  popup detail tampil (saat tombol "📋 Lihat Penjelasan" diklik)  →  "Tutup"/geser turun → diorama tetap tampil; "✕" → model utama
 ```
 
 Tidak ada query database tambahan pada setiap klik, sehingga popup tampil seketika. Model 3D tahap memakai URL `stage_model_url` yang sudah ikut terbawa dalam respons pertama; jika kosong, halaman AR memakai model tahap bawaan dari kode.

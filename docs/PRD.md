@@ -298,11 +298,12 @@ Saat pengguna mengklik salah satu tahapan (mesh) pada model AR, **model 3D khusu
 
 1. Klik mesh tahap → model utama digantikan model 3D tahap + tombol aksi muncul.
 2. Klik **"📋 Lihat Penjelasan"** → barulah popup detail terbuka (teks materi + kontrol TTS).
-3. Tutup popup (tombol **"⬅ Kembali"** / backdrop) → popup hilang, mode tahap ditutup, dan **kembali ke model utama** (semua tahapan tampil lagi).
-4. Klik tombol **"✕"** aksi → keluar dari mode tahap → model utama tampil kembali (sama seperti tombol "⬅ Kembali").
+3. Tutup popup (tombol **"Tutup"** / backdrop / geser panel ke bawah) → popup hilang, **diorama 3D tahap tetap tampil**, tombol aksi muncul lagi.
+4. Klik tombol **"✕"** aksi → keluar dari mode tahap → model utama tampil kembali.
 5. Mesh tanpa model tahap → popup terbuka langsung tanpa tombol (perilaku lama).
 6. Selama mode tahap aktif, ketukan bebas di scene diabaikan (pakai tombol); marker hilang → model tetap tampil di posisi terakhir (`patchTargetFreeze()`), tidak dibersihkan.
 7. **Petunjuk klik wajib ada:** saat model utama siap, tampilkan tulisan **"👆 Klik bagian tahapan di model ini untuk lihat penjelasan"**; petunjuk hilang setelah tahap dipilih dan muncul lagi setelah kembali ke model utama.
+8. Popup deskripsi dapat **digeser turun/naik (bottom sheet)**; geser turun/tutup = sembunyikan deskripsi saja, 3D tahap tetap terlihat.
 
 Model tahap mempunyai **dua sumber**, dengan urutan prioritas sebagai berikut:
 
