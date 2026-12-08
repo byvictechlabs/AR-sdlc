@@ -34,6 +34,7 @@ Pembaca non-teknis cukup memahami **bagian 1–5 dan 14–16** (alur pengguna, m
 | **Petunjuk klik (click hint)** | Tulisan **"👆 Klik bagian tahapan di model ini untuk lihat penjelasan"** di bagian atas layar. Muncul saat model utama siap, hilang setelah tahap dipilih — supaya pengguna tahu model awal bisa diklik. |
 | **Tutup (popup)** | Tombol **"Tutup"** / backdrop / geser panel ke bawah. Menutup deskripsi saja — **diorama 3D tahap tetap terlihat**, popup bisa dibuka lagi. |
 | **Kembali ke model utama** | Tombol **"✕"** pada tombol aksi tahap (`backToMainModel()`). Keluar dari mode tahap. |
+| **Tombol "⬅ Kembali" (atas)** | Tombol di kiri atas halaman AR. Kalau popup/tahap sedang terbuka → kembali ke **3D metode** (model utama); kalau sudah di 3D metode → pindah ke halaman daftar metode (`/home/mulai-belajar`). |
 | **Raycaster** | Teknik menentukan objek 3D mana yang disentuh pengguna — bekerja seperti "sinar tak terlihat" dari titik sentuh layar ke arah model. |
 | **TTS (Text-to-Speech)** | Fitur browser yang mengubah teks menjadi suara. Dipakai sebagai **cadangan** saat admin belum mengunggah file audio untuk tahap tersebut. |
 | **Cloudinary** | Layanan penyimpanan media di cloud; menyimpan file audio yang diunggah admin lewat panel admin. |
@@ -93,7 +94,7 @@ Sistem AR dibangun dengan teknologi berikut:
 **Catatan penting:**
 
 - Halaman AR ditulis sebagai **file HTML statis** (`public/learn/ar.html`), **bukan** komponen React. Alasannya: A-Frame mengontrol DOM secara langsung dan bentrok dengan siklus hidup React (lihat `README.md` — bagian *Kenapa Menggunakan Static HTML*).
-- Logika model 3D tahap (stage model) dipecah jadi tiga tempat: elemen HTML + CSS di `ar.html`, logika inti di **`public/learn/stage-models.js`** (525 baris — termasuk kit bersama `stageKit()`), dan 16 model per tahap di **`public/learn/stages/<metode>/<tahap>.js`** (RAD 4 + Agile 7 + Waterfall 5 sesuai rancangan client). `ar.html` (1567 baris) memuat ke-17 file itu lewat `<script>` berurutan (baris 385–401) sebelum script inline-nya — lihat bagian 5.1.
+- Logika model 3D tahap (stage model) dipecah jadi tiga tempat: elemen HTML + CSS di `ar.html`, logika inti di **`public/learn/stage-models.js`** (525 baris — termasuk kit bersama `stageKit()`), dan 16 model per tahap di **`public/learn/stages/<metode>/<tahap>.js`** (RAD 4 + Agile 7 + Waterfall 5 sesuai rancangan client). `ar.html` (1583 baris) memuat ke-17 file itu lewat `<script>` berurutan (baris 385–401) sebelum script inline-nya — lihat bagian 5.1.
 - **React Three Fiber tidak dipakai** pada versi produksi. (Kode React AR lama masih ada di repo sebagai arsip, tetapi tidak aktif.)
 - MindAR dan A-Frame dimuat dari CDN — tidak perlu instalasi apapun di perangkat pengguna.
 
@@ -234,11 +235,11 @@ Fitur **Stage Model** membuat model 3D khusus tahap yang diklik **menggantikan m
 
 | Bagian | File | Isi |
 | --- | --- | --- |
-| Elemen & CSS | `public/learn/ar.html` (**1567 baris**) | `<div id="stage-cta">`, CSS `#stage-cta` / `.stage-cta-detail` / `.stage-cta-close`, entity `#stage-entity` |
+| Elemen & CSS | `public/learn/ar.html` (**1583 baris**) | `<div id="stage-cta">`, CSS `#stage-cta` / `.stage-cta-detail` / `.stage-cta-close`, entity `#stage-entity` |
 | Logika inti (**hub**) | `public/learn/stage-models.js` (**525 baris**) | state `stageToken` + `stageStep`, `showStageCTA()` / `hideStageCTA()` / `openDetailFromStage()`, `detectStageType()` (aware metode), `detectMethod()`, helper `stageEntity()` / `stageBox()` / `stageWrap()`, **`stageKit()`** (palet + `frame`/`part`/`callout`/`tag` + prop bersama `person`/`screen`/`board`/`doc`/`bubble`/`server`/`cloud`/`rocket`/`bug`/`check`/`arrow`), registry **`const STAGE_BUILDERS = {}` (kosong, key `<metode>/<tahap>`)**, `hideStageModel()`, `activateStageSwap()`, `fitStageGltf()`, `showStageModel()` |
 | Isi 16 model tahap | `public/learn/stages/<metode>/<tahap>.js` (**16 file** = RAD 4 + Agile 7 + Waterfall 5, 89–341 baris, total 1952 baris) | `STAGE_BUILDERS["<metode>/<tahap>"] = function () { ... }` — mis. `rad/cutover`, `agile/launch`, `waterfall/testing` (nama tahap = spesifikasi `docs/Rancangan_Isi_Model_3D_Tahapan_SDLC.docx`) |
 
-**Urutan `<script>` di ar.html (baris 385–401):** `stage-models.js` (hub) → 16 file builder `stages/waterfall/*.js` (baris 386–390) → `stages/agile/*.js` (baris 391–397) → `stages/rad/*.js` (baris 398–401) → script inline utama ar.html (baris 403–1565). Hub **wajib dimuat duluan** karena dialah yang mendeklarasikan `STAGE_BUILDERS`, dan semua **wajib sebelum** script inline — urutan ini yang menjamin 16 model siap dipakai `showStageModel()`. Seluruh fungsi di atas menjadi global sehingga `ar.html` bisa memanggilnya.
+**Urutan `<script>` di ar.html (baris 385–401):** `stage-models.js` (hub) → 16 file builder `stages/waterfall/*.js` (baris 386–390) → `stages/agile/*.js` (baris 391–397) → `stages/rad/*.js` (baris 398–401) → script inline utama ar.html (baris 403–1581). Hub **wajib dimuat duluan** karena dialah yang mendeklarasikan `STAGE_BUILDERS`, dan semua **wajib sebelum** script inline — urutan ini yang menjamin 16 model siap dipakai `showStageModel()`. Seluruh fungsi di atas menjadi global sehingga `ar.html` bisa memanggilnya.
 
 **Alur singkat:**
 
@@ -369,6 +370,7 @@ Saat mode tahap aktif, pengguna **tidak langsung** membuka popup. Layar menampil
 - `<div id="stage-cta" class="hidden">` berisi `<button class="stage-cta-detail">📋 Lihat Penjelasan</button>` dan `<button class="stage-cta-close">✕</button>` (tombol ✕ memanggil `backToMainModel()` = kembali ke model utama).
 - Popup penjelasan memakai tombol `<button class="btn-close">Tutup</button>` dan punya *drag handle* (`#sheet-handle`); bisa ditutup dengan tombol, backdrop, atau geser panel ke bawah — **hanya menutup deskripsi, diorama tahap tetap tampil**.
 - `<div id="click-hint" class="hidden">👆 Klik bagian tahapan di model ini untuk lihat penjelasan</div>` — petunjuk klik di atas layar, diatur `updateClickHint()`.
+- `<a class="btn-back" href="/home/mulai-belajar" onclick="handleTopBack(event)">⬅ Kembali</a>` di `<div id="ui-top">` memanggil `handleTopBack(event)`: saat popup/tahap terbuka → kembali ke 3D metode; saat sudah di 3D metode → pindah halaman.
 - CSS baru: `#stage-cta` (fixed, bottom 126px, z-index 80, animasi `ctaIn`), `.stage-cta-detail` (biru `#2563eb`), `.stage-cta-close`.
 
 **Daftar alur langkah (2 langkah — popup tidak auto-buka):**
@@ -379,6 +381,8 @@ Saat mode tahap aktif, pengguna **tidak langsung** membuka popup. Layar menampil
 | 2 | Klik **"📋 Lihat Penjelasan"** | **Barulah** popup detail terbuka (teks materi + kontrol audio tetap persis seperti sebelumnya) |
 | 3 | Tutup popup (tombol **"Tutup"** / backdrop / geser turun) | Popup hilang, **diorama 3D tahap tetap tampil**, tombol aksi muncul lagi |
 | 4 | Klik tombol **"✕"** aksi | Keluar dari mode tahap → model utama tampil kembali |
+| 4b | Klik tombol **"⬅ Kembali"** atas saat popup/tahap terbuka | Popup ditutup + diorama tahap hilang → **3D metode (model utama) tampil**, TIDAK pindah halaman |
+| 4c | Klik tombol **"⬅ Kembali"** atas saat sudah di 3D metode | Pindah ke halaman daftar metode (`/home/mulai-belajar`) |
 | 5 | Fallback: mesh tanpa model tahap (URL kosong & builder tak ditemukan) | Popup terbuka **langsung** tanpa tombol (perilaku lama) |
 | 6 | Ketuk bebas di scene selama mode tahap aktif | Diabaikan (guard `if (stageStep) return;`) — gunakan tombol. Marker hilang (`targetLost`) → **tidak membersihkan apa pun** — pose dibekukan, model + tombol aksi tetap tampil |
 | 7 | Mode URL: tombol diklik saat GLB masih loading | Tombol tetap bisa diklik; model tampil begitu selesai dimuat |
@@ -387,7 +391,7 @@ Saat mode tahap aktif, pengguna **tidak langsung** membuka popup. Layar menampil
 
 - **`stageStep`** — step yang model tahapnya sedang tampil; keberadaannya berarti **mode tahap aktif**.
 - **`stageToken`** — dinaikkan saat **keluar mode tahap** (`hideStageModel()` / tombol `✕` aksi), **bukan** saat popup ditutup.
-- **`backToMainModel()` / `updateClickHint()` / `setupPopupSheetDrag()`** — di `ar.html`: kembali ke model utama, mengatur petunjuk klik, dan drag-to-close sheet deskripsi.
+- **`backToMainModel()` / `updateClickHint()` / `setupPopupSheetDrag()` / `handleTopBack()`** — di `ar.html`: kembali ke model utama (sekaligus menutup popup), mengatur petunjuk klik, drag-to-close sheet, dan perilaku tombol "⬅ Kembali" atas.
 - `showStageCTA()` / `hideStageCTA()` — menampilkan / menyembunyikan tombol aksi.
 - `openDetailFromStage()` — membuka popup detail dari tombol "📋 Lihat Penjelasan".
 - **`showStageModel()` mengembalikan boolean**: `true` = model tahap diproses/tampil → tombol aksi muncul; `false` = tidak ada model tahap → popup langsung terbuka (perilaku lama).
@@ -398,6 +402,8 @@ Saat mode tahap aktif, pengguna **tidak langsung** membuka popup. Layar menampil
 | --- | --- |
 | `openPopup()` | Menyembunyikan tombol aksi |
 | `closePopup()` | Menutup deskripsi saja (stop audio, reset `currentStep`); jika `stageStep` masih ada → tampilkan lagi tombol aksi. **Tidak** keluar dari mode tahap. |
+| `backToMainModel()` | Sekarang juga menutup popup (`popup-wrap`/`popup-backdrop`) sebelum `hideStageModel()` — dipakai tombol ✕ dan tombol "⬅ Kembali" atas. |
+| `handleTopBack()` | Baru: tombol "⬅ Kembali" atas. Jika `stageStep`/`currentStep` ada → `preventDefault()` + `backToMainModel()`; jika tidak → lanjut pindah ke `/home/mulai-belajar`. |
 | `handleClick()` | Guard `if (stageStep) return;` + percabangan `if (showStageModel(...)) showStageCTA(); else openPopup(...)` |
 | `hideStageModel()` | Membersihkan `stageStep` + tombol aksi |
 | `targetLost` | **Tidak menyembunyikan apa pun** (perubahan sesuai permintaan user): pose dibekukan oleh `patchTargetFreeze()` dan `isTracking` tetap `true` — `closePopup()`/`hideStageModel()` tidak lagi dipanggil dari sini |

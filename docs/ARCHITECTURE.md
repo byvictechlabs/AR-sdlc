@@ -77,7 +77,7 @@ Agar tidak terjadi salah paham, berikut status bagian-bagian sistem saat ini:
 
 | Bagian kode | Fungsi | Status |
 | --- | --- | --- |
-| `public/learn/ar.html` (1567 baris) | Halaman AR aktif: A-Frame 1.6.0 + MindAR 1.2.5 via CDN, Three.js via `AFRAME.THREE`; memuat 17 `<script>` berurutan (baris 385–401): `stage-models.js` → `stages/<metode>/<tahap>.js` (16 file) → script inline (baris 403–1565); `openPopup()`/`closePopup()` (tutup deskripsi saja), `backToMainModel()` (tombol ✕), `setupPopupSheetDrag()` (geser turun), petunjuk klik `#click-hint` via `updateClickHint()` | **Aktif (produksi)** |
+| `public/learn/ar.html` (1583 baris) | Halaman AR aktif: A-Frame 1.6.0 + MindAR 1.2.5 via CDN, Three.js via `AFRAME.THREE`; memuat 17 `<script>` berurutan (baris 385–401): `stage-models.js` → `stages/<metode>/<tahap>.js` (16 file) → script inline (baris 403–1581); `openPopup()`/`closePopup()` (tutup deskripsi saja), `backToMainModel()` (tombol ✕), `setupPopupSheetDrag()` (geser turun), petunjuk klik `#click-hint` via `updateClickHint()` | **Aktif (produksi)** |
 | `public/learn/stage-models.js` (525 baris) | **Hub** logika model 3D tahap (state, deteksi jenis tahap aware-metode `detectStageType()` + `detectMethod()`, kit bersama `stageKit()`, tombol aksi, `showStageModel()`) + registry kosong `STAGE_BUILDERS`; script klasik yang dimuat paling awal (dipisah dari ar.html) | **Aktif (produksi)** |
 | `public/learn/stages/<metode>/<tahap>.js` (16 file = RAD 4 + Agile 7 + Waterfall 5, total 1952 baris) | Isi model 3D tahap sesuai `docs/Rancangan_Isi_Model_3D_Tahapan_SDLC.docx` — folder `waterfall/` (requirements-analysis 89, design 128, development 99, testing 94, maintenance 126), `agile/` (plan 91, design 110, develop 112, test 96, deploy 99, review 96, launch 125), `rad/` (requirements-planning 112, user-design 341, construction 111, cutover 123 baris); mendaftarkan diri ke `STAGE_BUILDERS["<metode>/<tahap>"]`, memakai kit bersama `stageKit()` dari hub, dimuat setelah hub dan sebelum script inline | **Aktif (produksi)** |
 | `app/api/*`, `app/admin/*`, `app/home/*` | API, dashboard admin, halaman publik | **Aktif (produksi)** |
@@ -191,6 +191,7 @@ Penghubung aplikasi dengan database, menggunakan Drizzle ORM di dalam Route Hand
 11. **Tombol aksi muncul** di layar: **"📋 Lihat Penjelasan"** dan **"✕"** — popup belum terbuka.
 12. Tombol "📋 Lihat Penjelasan" diklik → **popup detail terbuka**, lalu audio diputar (MP3 atau teks-ke-suara).
 13. Tombol **"Tutup"** (atau backdrop / geser panel ke bawah) diklik → popup hilang, **diorama 3D tahap tetap terlihat** + tombol aksi muncul lagi; tombol "✕" aksi → kembali ke model utama.
+14. Tombol **"⬅ Kembali"** di kiri atas: jika popup/tahap masih terbuka → kembali ke **3D metode (model utama)** tanpa pindah halaman; jika sudah di 3D metode → pindah ke `/home/mulai-belajar`.
 
 ---
 
@@ -373,7 +374,7 @@ Pengunggahan dilakukan admin dari `/admin/steps` (tombol **Upload Audio**). Brow
 ## Halaman AR statis (`public/learn/ar.html`)
 
 ```
-ar.html (1567 baris)
+ar.html (1583 baris)
 ├── <script src="/learn/stage-models.js">   → hub logika model 3D tahap (525 baris)
 ├── <script src="/learn/stages/<metode>/<tahap>.js"> → 16 builder model tahap (RAD 4 + Agile 7 + Waterfall 5, 89–341 baris)
 ├── Overlay loading & status kamera
@@ -447,7 +448,7 @@ sdlc-ar/
 ├── types/                    → deklarasi tipe (next-auth.d.ts)
 │
 ├── public/
-│   ├── learn/ar.html         → HALAMAN AR AKTIF (1567 baris)
+│   ├── learn/ar.html         → HALAMAN AR AKTIF (1583 baris)
 │   ├── learn/stage-models.js → hub logika model 3D tahap (525 baris; stageKit + registry STAGE_BUILDERS)
 │   ├── learn/stages/         → 16 builder model tahap per tahap: waterfall/ (5) agile/ (7) rad/ (4), 89–341 baris
 │   ├── markers/targets.mind  → seluruh marker dalam satu berkas

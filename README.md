@@ -243,7 +243,7 @@ File GLB (3D Model)              Database (method_steps)
 
 ### File: `public/learn/ar.html`
 
-File ini adalah **inti aplikasi AR** (1567 baris) yang berisi sebagian besar logic AR. Logika model 3D tahap (stage model) dipecah jadi dua pendukung: **`public/learn/stage-models.js`** (525 baris, hub + `stageKit()` + registry) dan **`public/learn/stages/<metode>/<tahap>.js`** (16 file sesuai rancangan client: `rad/` 4 tahap, `agile/` 7 tahap, `waterfall/` 5 tahap). Ke-17 file itu dimuat lewat `<script>` berurutan (baris 385–401) sebelum script inline ar.html (baris 403–1565).
+File ini adalah **inti aplikasi AR** (1583 baris) yang berisi sebagian besar logic AR. Logika model 3D tahap (stage model) dipecah jadi dua pendukung: **`public/learn/stage-models.js`** (525 baris, hub + `stageKit()` + registry) dan **`public/learn/stages/<metode>/<tahap>.js`** (16 file sesuai rancangan client: `rad/` 4 tahap, `agile/` 7 tahap, `waterfall/` 5 tahap). Ke-17 file itu dimuat lewat `<script>` berurutan (baris 385–401) sebelum script inline ar.html (baris 403–1581).
 
 #### Komponen Utama
 
@@ -376,7 +376,7 @@ public/learn/
 
 **Total: 1 hub + 16 builder = 17 file**, dimuat `ar.html` lewat `<script>` berurutan
 di baris **385–401** — semuanya **harus** dimuat sebelum script inline utama
-(baris **403–1565**). Urutannya penting: hub mendeklarasikan `STAGE_BUILDERS`,
+(baris **403–1581**). Urutannya penting: hub mendeklarasikan `STAGE_BUILDERS`,
 lalu 16 file mengisi registry itu.
 
 ### Daftar 16 file builder
@@ -656,7 +656,7 @@ sdlc-ar/
 │
 ├── public/
 │   ├── learn/
-│   │   ├── ar.html               # ⭐ AR experience (static HTML, 1567 baris)
+│   │   ├── ar.html               # ⭐ AR experience (static HTML, 1583 baris)
 │   │   ├── stage-models.js       # hub model 3D tahap + tombol aksi (525 baris)
 │   │   └── stages/               # 16 model per tahap (rancangan client): waterfall/ (5) agile/ (7) rad/ (4)
 │   │       ├── waterfall/        # requirements-analysis, design, development, testing, maintenance
@@ -695,7 +695,7 @@ sdlc-ar/
 
 | File                                        | Penjelasan                                                                                     |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `public/learn/ar.html`                    | **File paling penting.** Inti logic AR (scene, gesture, popup, audio). 1567 baris. Edit dengan hati-hati. |
+| `public/learn/ar.html`                    | **File paling penting.** Inti logic AR (scene, gesture, popup, audio). 1583 baris. Edit dengan hati-hati. |
 | `public/learn/stage-models.js`            | **Hub** model 3D tahap + tombol aksi (525 baris); `stageKit()` (helper bersama) + registry `STAGE_BUILDERS` (key `<metode>/<tahap>`). Dimuat pertama dari 17 `<script>` berurutan di ar.html. |
 | `public/learn/stages/<metode>/<tahap>.js` (16 file) | Isi model tahap sesuai rancangan client — `rad/` (4), `agile/` (7), `waterfall/` (5), 89–341 baris; mendaftarkan diri ke `STAGE_BUILDERS["<metode>/<tahap>"]`. Wajib dimuat setelah hub, sebelum script inline. |
 | `app/sw.ts`                               | Service worker — caching model 3D.                                                            |
@@ -782,7 +782,7 @@ Referensi cepat: **mau ubah fungsi X → edit file mana.**
 | `/home/panduan` → `/home` | `app/home/panduan/page.tsx` (tombol "⬅ Kembali") | |
 | Pilih metode → halaman AR | `app/home/mulai-belajar/MethodCard.tsx` — `window.location.href = "/learn/ar.html?method=" + slug` | langsung ke HTML statis |
 | `/learn/<slug>` → `/learn/ar.html?method=…` | `app/learn/[slug]/page.tsx` (`redirect()`) | akses langsung via URL |
-| Tombol "⬅ Kembali" di halaman AR → `/home/mulai-belajar` | `public/learn/ar.html` (elemen `<div id="ui-top">`) | |
+| Tombol "⬅ Kembali" di halaman AR | `public/learn/ar.html` (`#ui-top`, `handleTopBack()`) | Saat popup/tahap terbuka → kembali ke **3D metode**; saat sudah di 3D metode → `/home/mulai-belajar` |
 | Navigasi panel admin (sidebar) | `components/admin/AdminSidebar.tsx` + `app/admin/layout.tsx` | |
 | Jaga route `/admin/*` (wajib login) | `middleware.ts` + `lib/auth.ts` | redirect ke `/admin/login` |
 | Proses login admin | `app/admin/login/page.tsx` → `app/api/auth/[...nextauth]/route.ts` → `lib/auth.ts` | NextAuth credentials |
@@ -825,6 +825,7 @@ Semua fungsi di bawah berada di **`public/learn/ar.html`** kecuali ditandai lain
 | Tombol "⟲ Reset" tampilan | `resetView()` |
 | Popup materi (buka / tutup / geser) | `openPopup()` / `closePopup()` — tutup = sembunyikan deskripsi saja (tahap tetap); drag turun via `setupPopupSheetDrag()` |
 | **Kembali ke model utama** (tombol ✕ tahap) | `backToMainModel()` → `hideStageModel()` di `public/learn/stage-models.js` |
+| **Tombol "⬅ Kembali" atas** | `handleTopBack()` — saat popup/tahap terbuka → `backToMainModel()` (tetap di halaman AR); saat sudah di 3D metode → pindah ke `/home/mulai-belajar` |
 | Petunjuk "klik tahapan" | `updateClickHint()` — `#click-hint` tampil saat model utama siap |
 | Audio materi (file admin / TTS cadangan) | `toggleAudio()` / `stopAudio()` / `playAudioFile()` / `playTTS()` — file dari `audioUrl`, fallback `window.speechSynthesis` |
 | Tombol aksi model tahap ("📋 Lihat Penjelasan" / "✕") | `showStageCTA()` / `hideStageCTA()` / `openDetailFromStage()` di `public/learn/stage-models.js` |

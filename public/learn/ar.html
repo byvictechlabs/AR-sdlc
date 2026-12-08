@@ -331,7 +331,7 @@
 
     <!-- UI OVERLAY -->
     <div id="ui-top">
-        <a class="btn-back" href="/home/mulai-belajar">⬅ Kembali</a>
+        <a class="btn-back" href="/home/mulai-belajar" onclick="handleTopBack(event)">⬅ Kembali</a>
         <div class="title-pill" id="method-title">Metode Agile</div>
         <button class="btn-back" id="btn-reset" style="margin-left:auto" onclick="resetView()">⟲ Reset</button>
     </div>
@@ -1216,12 +1216,28 @@
         }
 
         // Kembali ke visual utama: keluar dari mode model tahap → semua tahapan tampil lagi.
-        // Dipakai tombol ✕ di stage CTA dan penutup popup penjelasan.
+        // Dipakai tombol ✕ di stage CTA, penutup popup penjelasan, dan tombol "Kembali" atas.
         function backToMainModel() {
             stopAudio();
             currentStep = null;
+            const popup = document.getElementById("popup");
+            if (popup) { popup.style.transform = ""; popup.classList.remove("dragging"); }
+            document.getElementById("popup-backdrop").classList.add("hidden");
+            document.getElementById("popup-wrap").classList.add("hidden");
             hideStageModel();
             updateClickHint();
+        }
+
+        // Tombol "⬅ Kembali" di atas:
+        // - saat popup/tahap terbuka → kembali ke 3D metode (model utama), TIDAK pindah halaman
+        // - saat sudah di 3D metode (model utama) → biarkan pindah ke daftar metode
+        function handleTopBack(e) {
+            if (stageStep || currentStep) {
+                e.preventDefault();
+                backToMainModel();
+                return false;
+            }
+            return true;
         }
 
         function openPopup(step) {

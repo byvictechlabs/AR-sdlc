@@ -304,6 +304,7 @@ Saat pengguna mengklik salah satu tahapan (mesh) pada model AR, **model 3D khusu
 6. Selama mode tahap aktif, ketukan bebas di scene diabaikan (pakai tombol); marker hilang → model tetap tampil di posisi terakhir (`patchTargetFreeze()`), tidak dibersihkan.
 7. **Petunjuk klik wajib ada:** saat model utama siap, tampilkan tulisan **"👆 Klik bagian tahapan di model ini untuk lihat penjelasan"**; petunjuk hilang setelah tahap dipilih dan muncul lagi setelah kembali ke model utama.
 8. Popup deskripsi dapat **digeser turun/naik (bottom sheet)**; geser turun/tutup = sembunyikan deskripsi saja, 3D tahap tetap terlihat.
+9. **Tombol "⬅ Kembali" di kiri atas:** saat popup/tahap terbuka → kembali ke **3D metode (model utama)** dan tetap di halaman AR; saat sudah di 3D metode → baru pindah ke halaman daftar metode (`/home/mulai-belajar`).
 
 Model tahap mempunyai **dua sumber**, dengan urutan prioritas sebagai berikut:
 
