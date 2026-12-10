@@ -4,10 +4,13 @@
 
 Aplikasi WebAR yang memungkinkan pengguna memindai marker AR untuk melihat model 3D SDLC, mengetuk bagian model untuk penjelasan detail, dan mendengar audio materi — file audio unggahan admin bila tersedia, atau Text-to-Speech (TTS) bawaan browser sebagai cadangan. Dibangun dengan Next.js, MindAR, A-Frame, dan Three.js.
 
+> 📘 **Baru mengenal proyek ini?** Baca **[dokumentasi_teknis.md](./dokumentasi_teknis.md)** — penjelasan lengkap dengan bahasa sederhana: peta kode, letak CRUD, alasan pemilihan teknologi, dan istilah teknis (A-Frame, Three.js, MindAR, GLB, mesh, dll).
+
 ---
 
 ## Daftar Isi
 
+- [Dokumentasi Teknis Ramah Pemula](./dokumentasi_teknis.md)
 - [Tech Stack &amp; Alasan](#tech-stack--alasan)
 - [Arsitektur](#arsitektur)
 - [Kenapa Menggunakan Static HTML (bukan Next.js Component)?](#kenapa-menggunakan-static-html-bukan-nextjs-component)
