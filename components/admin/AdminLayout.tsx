@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminNavbar } from "./AdminNavbar";
 
@@ -12,8 +13,16 @@ interface AdminLayoutProps {
   };
 }
 
+const AUTH_PAGE = "/admin/login";
+
 export function AdminLayout({ children, user }: AdminLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const pathname = usePathname();
+
+  // Halaman login berdiri sendiri full-screen, tanpa sidebar/navbar admin.
+  if (pathname === AUTH_PAGE) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#f8fafc]">

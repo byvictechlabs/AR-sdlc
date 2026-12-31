@@ -309,8 +309,13 @@ npx drizzle-kit push
 Mengisi data awal:
 
 ```bash
-npx tsx db/seed.ts
+npx tsx db/seed.ts              # admin + 3 methods + 16 steps
+npm run db:seed:admin           # hanya user admin (db/seed.ts --admin-only)
 ```
+
+> **Penting — dialect config:** `drizzle.config.ts` wajib memakai `dialect: "turso"`.
+> Dengan `dialect: "sqlite"` + URL `libsql://`, `drizzle-kit push` **gagal diam-diam**
+> (berhenti di tahap `Pulling schema from database...` tanpa pesan error).
 
 ## Catatan Pemeliharaan Migrasi
 
@@ -325,7 +330,8 @@ Akibatnya `npm run db:migrate` **selalu gagal** karena journal menunjuk berkas y
 
 **Fakta penting untuk pengembang berikutnya:**
 
-- Di database produksi, **hanya migrasi `0000` yang pernah tercatat diterapkan**.
+- **Database Turso baru (`arsdlc-demoacc`, sejak 2026-12-31):** tabel dibentuk ulang dengan `drizzle-kit push` sehingga **seluruh kolom schema sudah lengkap** (termasuk `mind_target_index`, `content`, `image_url`, `audio_url`) dan tabel lama (`categories`, `assets_3d`, `audios`, `learning_materials`, kolom `sdlc_methods.category_id`) sudah tidak ada. Karena dibentuk lewat push (bukan journal), jangan mengandalkan `npm run db:migrate` untuk database ini — pakai `npm run db:push`.
+- Di database produksi lama, **hanya migrasi `0000` yang pernah tercatat diterapkan**.
 - Perubahan tabel lama (drop tabel `categories`, `assets_3d`, `audios`, `learning_materials`; menambah kolom `content`, `image_url`, `mind_target_index`) terjadi **di luar mekanisme migrasi** — kemungkinan lewat `drizzle-kit push` atau perubahan manual.
 - Inkonsistensi antara snapshot schema lama dengan kondisi database ini membuat `drizzle-kit generate` **masih meminta konfirmasi interaktif (butuh TTY)**. Jalankan perintah itu di terminal sungguhan, bukan lewat pipeline yang tidak menyediakan input.
 - Jangan mengembalikan entri journal lama yang file-nya tidak ada; itu akan menggagalkan `npm run db:migrate` lagi.

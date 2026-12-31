@@ -6,6 +6,7 @@ import { eq } from "drizzle-orm";
 import bcryptjs from "bcryptjs";
 
 async function main() {
+  const adminOnly = process.argv.includes("--admin-only");
   const url = process.env.TURSO_DATABASE_URL;
   const token = process.env.TURSO_AUTH_TOKEN;
 
@@ -32,6 +33,12 @@ async function main() {
       role: "super_admin",
     })
     .onConflictDoNothing();
+
+  if (adminOnly) {
+    const usersCount = await db.select().from(schema.users);
+    console.log(`Seed completed (admin only). Total users: ${usersCount.length}`);
+    process.exit(0);
+  }
 
   const methodsData = [
     {

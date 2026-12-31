@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -127,16 +128,16 @@ export function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
 
         {/* Logout */}
         {!collapsed && (
-          // eslint-disable-next-line @next/next/no-html-link-for-pages -- logout perlu navigasi penuh ke route API
-          <a
-            href="/api/auth/logout"
-            className="mt-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-500 transition-colors duration-200 hover:text-red-400 hover:bg-red-500/10"
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: "/admin/login" })}
+            className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-slate-500 transition-colors duration-200 hover:text-red-400 hover:bg-red-500/10"
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.04]">
               <LogOut className="h-4 w-4" />
             </div>
             <span>Log Out</span>
-          </a>
+          </button>
         )}
       </div>
     </aside>
